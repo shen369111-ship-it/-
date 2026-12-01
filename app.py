@@ -119,28 +119,6 @@ with tab2:
         calc_result = calculate_expression(expression_input)
         st.success(calc_result)
 
-with tab2:
-    st.subheader("随手记账计算器")
-    expression_input = st.text_input("请输入算式", value="", placeholder="例如: 100 + 50 * 2")
-    
-    cb1, cb2, cb3, cb4 = st.columns(4)
-    with cb1:
-        if st.button("+"): expression_input = append_symbol("+", expression_input)
-        if st.button("1"): expression_input = append_symbol("1", expression_input)
-    with cb2:
-        if st.button("-"): expression_input = append_symbol("-", expression_input)
-        if st.button("2"): expression_input = append_symbol("2", expression_input)
-    with cb3:
-        if st.button("*"): expression_input = append_symbol("*", expression_input)
-        if st.button("3"): expression_input = append_symbol("3", expression_input)
-    with cb4:
-        if st.button("/"): expression_input = append_symbol("/", expression_input)
-        if st.button("0"): expression_input = append_symbol("0", expression_input)
-        
-    if st.button("计算结果"):
-        calc_result = calculate_expression(expression_input)
-        st.success(calc_result)
-
 with tab3:
     st.subheader("社群動態牆")
     st.write("歡迎發表您的投資心得與大家交流。")
