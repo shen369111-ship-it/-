@@ -9,109 +9,81 @@ st.set_page_config(page_title="综合理财助手", layout="wide")
 if 'posts' not in st.session_state:
     st.session_state.posts = []
 
-# 1. 复合利息计算函数
-def calculate_compound_interest(out_lang, principal, monthly, rate, years, api_key):
-    total = principal * ((1 + rate/100/12)**(years*12))
-    for i in range(years*12 + 1):
-        total += monthly * ((1 + rate/100/12)**(years*12 - i))
-    return f"预测结果（已去税）：最终总金额 (total: 2f) (语言: {out_lang})"
+# 复合利息计算函数
+def calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years):
+    month_rate = annual_rate / 12 / 100
+    total_months = years * 12
+    balance = init_inv
+    dates = pd.date_range(start=pd.Timestamp.today(), periods=total_months+1, freq='M')
+    
+    data = []
+    for i in range(total_months + 1):
+        data.append({'月份': dates[i].strftime('%Y-%m'), '总资产': round(balance, 2)})
+        balance += monthly_contrib
+        balance *= (1 + month_rate)
+    
+    return pd.DataFrame(data)
 
-# 2. 简易计算器功能（算术表达式解析）
-def calculate_expression(expression):
-    try:
-        allowed_chars = set("0123456789+-*/. ()")
-        if not set(expression).issubset(allowed_chars):
-            return "错误：包含无效字符"
-        result = eval(expression)
-        return f"计算结果：{result}"
-    except Exception as e:
-        return "错误：无效的算式"
+# 侧边栏：复利小技巧与设置
+st.sidebar.header("理财小知识")
+st.sidebar.info("💡 复利滚雪球效应：尽早投资并保持定期定额，时间会让资产呈指数级增长！")
 
-# 3. 辅助函数：按钮联动直接增加输入框内容
-def append_symbol(symbol, current_text):
-    return current_text + str(symbol)
-
-# 4. 社群动态墙模块
-def add_post(name, title, summary, content, current_feed):
-    new_post = f"""
-    <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
-        <h3>{title}</h3>
-        <p><strong>作者：</strong> {name}</p>
-        <p>{summary}</p>
-        <details>
-            <summary style="color: #007bff; font-weight: bold;">阅读详细内容...</summary>
-            <p>{content}</p>
-        </details>
-    </div>
-    """
-    return new_post + current_feed
-
-# 侧边栏：复利小技巧
-st.sidebar.header("💡 理财小知识")
-st.sidebar.info("复利滚雪球效应：尽早投资并保持定期定额，时间会让资产呈指数级增长！")
+st.sidebar.header("用户设置")
+nickname = st.sidebar.text_input("您的暱稱 (將儲存於瀏覽器)", value="")
 
 # 主界面
-st.title("綜合理財助手")
-
-tab1, tab2, tab3 = st.tabs(["Compound Interest Planner", "简易计算器", "社群動態牆"])
+st.title("# 綜合理財助手")
+tab1, tab2 = st.tabs(["Compound Interest Planner", "社群動態牆"])
 
 with tab1:
-    st.header("投资增长规划器")
-    out_lang = st.selectbox("Output Language", ["Traditional Chinese", "English"])
+    st.header("投資增長規劃器")
     col1, col2 = st.columns(2)
+    
     with col1:
-        init_inv = st.number_input("Initial Investment ($)", value=1000.0)
-        monthly_contrib = st.number_input("Monthly Contribution ($)", value=100.0)
+        init_inv = st.number_input("初始投資金额", min_value=0.0, value=1000.0, step=100.0)
+        monthly_contrib = st.number_input("每月固定缴款", min_value=0.0, value=100.0, step=50.0)
+    
     with col2:
-        annual_rate = st.slider("Annual Interest Rate (%)", 0.0, 50.0, 5.0)
-        years_grow = st.slider("Years to Grow", 1, 50, 10)
+        annual_rate = st.number_input("预计年利率 (%)", min_value=0.0, max_value=100.0, value=5.0, step=0.1)
+        years = st.number_input("投资年限 (年)", min_value=1, max_value=50, value=10, step=1)
     
-    api_key_input = st.text_input("Gemini API Key", type="password")
-    calc_button = st.button("Calculate & Explain")
-    output_text = st.empty()
-    
-    if calc_button:
-        res = calculate_compound_interest(out_lang, init_inv, monthly_contrib, annual_rate, years_grow, api_key_input)
-        output_text.write(res)
+    if st.button("计算增长"):
+        df_result = calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years)
+        st.subheader("预测结果")
+        st.line_chart(df_result.set_index('月份'))
+        st.write("详细数据预览：", df_result.head())
 
 with tab2:
-    st.header("计算器")
-    expression_input = st.text_input("请输入算式", value="", placeholder="例如: 100 + 50 * 2")
-    
-    col_b1, col_b2, col_b3, col_b4 = st.columns(4)
-    with col_b1:
-        if st.button("+"): expression_input = append_symbol("+", expression_input)
-        if st.button("1"): expression_input = append_symbol("1", expression_input)
-    with col_b2:
-        if st.button("-"): expression_input = append_symbol("-", expression_input)
-        if st.button("2"): expression_input = append_symbol("2", expression_input)
-    with col_b3:
-        if st.button("*"): expression_input = append_symbol("*", expression_input)
-        if st.button("3"): expression_input = append_symbol("3", expression_input)
-    with col_b4:
-        if st.button("/"): expression_input = append_symbol("/", expression_input)
-        if st.button("0"): expression_input = append_symbol("0", expression_input)
-        
-    if st.button("计算"):
-        calc_result = calculate_expression(expression_input)
-        st.write(calc_result)
-
-with tab3:
     st.header("社群動態牆")
     st.write("歡迎發表您的投資心得與大家交流。")
     
-    author_name = st.text_input("您的暱稱")
-    post_title = st.text_input("动态标题")
-    post_summary = st.text_input("重点摘要")
-    post_content = st.text_area("详细内容")
-    
-    feed_display = st.markdown("<h3>社群動態牆</h3>", unsafe_allow_html=True)
-    current_feed_html = ""
-    
-    if st.button("發布動態"):
-        if author_name and post_title and post_summary:
-            current_feed_html = add_post(author_name, post_title, post_summary, post_content, current_feed_html)
-            feed_display.markdown(current_feed_html, unsafe_allow_html=True)
-            st.success("发布成功！")
-        else:
-            st.warning("请填写完整信息。")
+    # 发布动态区域
+    with st.form("post_form"):
+        post_title = st.text_input("动态标题")
+        post_summary = st.text_input("重点摘要")
+        submit_post = st.form_submit_button("發布動態")
+        
+        if submit_post:
+            if nickname and post_title and post_summary:
+                new_post = {
+                    "author": nickname,
+                    "title": post_title,
+                    "summary": post_summary,
+                    "date": pd.Timestamp.today().strftime('%Y-%m-%d')
+                }
+                st.session_state.posts.insert(0, new_post)
+                st.success("发布成功！")
+            else:
+                st.warning("请确保昵称、标题和摘要都已填写完整。")
+
+    # 显示动态列表
+    st.divider()
+    st.subheader("最新动态")
+    if not st.session_state.posts:
+        st.info("目前还没有动态，快来发布第一条吧！")
+    else:
+        for post in st.session_state.posts:
+            with st.container(border=True):
+                st.markdown(f"#### {post['title']}")
+                st.markdown(f"**摘要：** {post['summary']}")
+                st.caption(f"发布人: {post['author']} | 日期: {post['date']}")
