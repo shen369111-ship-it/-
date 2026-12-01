@@ -9,16 +9,17 @@ st.set_page_config(page_title="综合理财助手", layout="wide")
 if 'posts' not in st.session_state:
     st.session_state.posts = []
 
-# 复合利息计算函数
+# 复合利息计算函数 (使用 DateOffset 避免频率报错)
 def calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years):
     month_rate = annual_rate / 12 / 100
     total_months = years * 12
     balance = init_inv
-    dates = pd.date_range(start=pd.Timestamp.today(), periods=total_months+1, freq='M')
+    start_date = pd.Timestamp.today()
     
     data = []
     for i in range(total_months + 1):
-        data.append({'月份': dates[i].strftime('%Y-%m'), '总资产': round(balance, 2)})
+        current_date = start_date + pd.DateOffset(months=i)
+        data.append({'月份': current_date.strftime('%Y-%m'), '总资产': round(balance, 2)})
         balance += monthly_contrib
         balance *= (1 + month_rate)
     
@@ -33,7 +34,7 @@ nickname = st.sidebar.text_input("您的暱稱 (將儲存於瀏覽器)", value="
 
 # 主界面
 st.title("# 綜合理財助手")
-tab1, tab2 = tab2 = st.tabs(["Compound Interest Planner", "社群動態牆"])
+tab1, tab2 = st.tabs(["Compound Interest Planner", "社群動態牆"])
 
 with tab1:
     st.header("投資增長規劃器")
