@@ -9,12 +9,12 @@ st.set_page_config(page_title="综合理财助手", layout="wide")
 if 'posts' not in st.session_state:
     st.session_state.posts = []
 
-# 复合利息计算函数
+# 复合利息计算函数 (已修正日期频率)
 def calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years):
     month_rate = annual_rate / 12 / 100
     total_months = years * 12
     balance = init_inv
-    dates = pd.date_range(start=pd.Timestamp.today(), periods=total_months+1, freq='M')
+    dates = pd.date_range(start=pd.Timestamp.today(), periods=total_months+1, freq='ME')
     
     data = []
     for i in range(total_months + 1):
