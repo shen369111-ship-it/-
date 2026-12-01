@@ -44,17 +44,6 @@ def calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years):
     
     return pd.DataFrame(data)
 
-# 2. 简易计算器逻辑
-def calculate_expression(expression):
-    try:
-        allowed_chars = set("0123456789+-*/. ()")
-        if not set(expression).issubset(allowed_chars):
-            return "错误：包含无效字符"
-        result = eval(expression)
-        return f"计算结果：{result}"
-    except Exception:
-        return "错误：无效的算式"
-
 # 侧边栏：理财小知识与设置
 with st.sidebar:
     st.header("💡 理财小知识")
@@ -66,9 +55,9 @@ with st.sidebar:
 
 # 主界面标题区域
 st.title("🌱 綜合理財助手")
-st.write("规划您的财富增长，分享您的投资心得，处理日常计算。")
+st.write("规划您的财富增长，分享您的投资心得。")
 
-tab1, tab2, tab3 = st.tabs(["📈 投資增長規劃器", "🧮 简易计算器", "💬 社群動態牆"])
+tab1, tab2 = st.tabs(["📈 投資增長規劃器", "💬 社群動態牆"])
 
 with tab1:
     st.subheader("设定您的投资计划")
@@ -85,7 +74,7 @@ with tab1:
     if st.button("开始计算增长", type="primary"):
         df_result = calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years)
         
-        final_balance = df_result.iloc[-1]['总资产']
+        final_balance = df_result.iloc[-1]['総資產'] if '総資產' in df_result.columns else df_result.iloc[-1]['总资产']
         st.metric(label="预计期满总资产", value=f"${final_balance:,.2f}", delta="复利增长预期")
         
         st.subheader("资产增长趋势")
@@ -95,42 +84,34 @@ with tab1:
             st.dataframe(df_result, use_container_width=True)
 
 with tab2:
-    st.subheader("随手记账计算器")
-    expression_input = st.text_input("请输入算式", value="", placeholder="例如: 100 + 50 * 2")
-        
-    if st.button("计算结果"):
-        calc_result = calculate_expression(expression_input)
-        st.success(calc_result)
-
-with tab3:
     st.subheader("社群動態牆")
     st.write("歡迎發表您的投資心得與大家交流。")
     
+    # 发布动态表单
     with st.form("post_form", clear_on_submit=True):
-        post_title = st.text_input("动态标题 (可选)")
-        post_summary = st.text_input("重点摘要 (可选)")
+        post_title = st.text_input("动态标题")
+        post_summary = st.text_input("重点摘要")
         post_content = st.text_area("详细内容")
         submit_post = st.form_submit_button("發布動態")
         
         if submit_post:
-            if nickname and post_content:
-                final_title = post_title.strip() if post_title.strip() else f"{nickname} 的理财分享"
-                final_summary = post_summary.strip() if post_summary.strip() else (post_content[:30] + '...' if len(post_content) > 30 else post_content)
-                
+            if nickname and post_title and post_summary and post_content:
                 new_post = {
                     "author": nickname,
-                    "title": final_title,
-                    "summary": final_summary,
+                    "title": post_title,
+                    "summary": post_summary,
                     "content": post_content,
                     "date": pd.Timestamp.today().strftime('%Y-%m-%d')
                 }
                 st.session_state.posts.insert(0, new_post)
                 st.success("发布成功！")
             else:
-                st.warning("请至少确保填写了昵称和详细内容。")
+                st.warning("请确保昵称、标题、摘要和详细内容都已填写完整。")
 
     st.divider()
     
+    # 显示动态列表
+    st.subheader("最新动态")
     if not st.session_state.posts:
         st.info("目前还没有动态，快来发布第一条吧！")
     else:
@@ -140,10 +121,9 @@ with tab3:
                 ch1.markdown(f"#### {post['title']}")
                 ch2.caption(f"📅 {post['date']}")
                 st.markdown(f"**摘要：** {post['summary']}")
-                if post['content']:
-                    with st.expander("阅读详细内容"):
-                        st.write(post['content'])
+                with st.expander("阅读详细内容"):
+                    st.write(post['content'])
                 st.caption(f"✍️ 发布人: {post['author']}")
 
-      
-              
+        
+        
