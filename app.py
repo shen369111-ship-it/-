@@ -78,10 +78,6 @@ for tip in tips:
     st.sidebar.markdown(tip)
     st.sidebar.write("---")
 
-# 用户设置部分（暂存浏览器）
-st.sidebar.header("用户设置")
-user_nickname = st.sidebar.text_input("您的昵称（将储存于浏览器）")
-
 # 主界面布局
 st.title("🌱 综合理财助手")
 st.write("规划您的财富增长，分享您的投资心得，处理日常计算。")
@@ -125,6 +121,7 @@ with tab3:
     st.write("欢迎发表您的投资心得与大家交流。")
     
     with st.form("post_form", clear_on_submit=True):
+        nickname_input = st.text_input("您的昵称 (必填)", value="匿名用户")
         title_input = st.text_input("动态标题 (可选)")
         summary_input = st.text_input("重点摘要 (可选)")
         content_input = st.text_area("详细内容")
@@ -138,7 +135,7 @@ with tab3:
                 final_summary = summary_input if summary_input.strip() else content_input[:30] + "..."
                 
                 new_post = {
-                    "nickname": user_nickname if user_nickname else "匿名用户",
+                    "nickname": nickname_input if nickname_input.strip() else "匿名用户",
                     "title": final_title,
                     "final_summary": final_summary,
                     "content": content_input,
