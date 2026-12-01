@@ -65,10 +65,20 @@ st.sidebar.markdown("""
 </marquee>
 """, unsafe_allow_html=True)
 
-st.sidebar.header("理财小知识")
-st.sidebar.info("复利滚雪球效应：尽早投资并保持特定定额，时间会让资产呈指数增长！")
+st.sidebar.header("💡 理财小知识队列")
+# 使用列表展示多条建议代替普通文本框
+tips = [
+    "**复利效应**：尽早投资并保持定额，时间会让资产呈指数级增长。",
+    "**记账习惯**：清楚了解每笔收支去向，才能更有针对性地储蓄。",
+    "**分散风险**：合理配置资产，不要把所有资金放在同一个篮子里。",
+    "**量力而行**：投资应使用闲钱，避免因过度杠杆影响日常生活。"
+]
 
-# 用户设置部分（暂存Browser）
+for tip in tips:
+    st.sidebar.markdown(tip)
+    st.sidebar.write("---")
+
+# 用户设置部分（暂存浏览器）
 st.sidebar.header("用户设置")
 user_nickname = st.sidebar.text_input("您的昵称（将储存于浏览器）")
 
@@ -112,7 +122,7 @@ with tab2:
 
 with tab3:
     st.header("社群動態牆")
-    st.write("迎接表您的投资心得与大家交流。")
+    st.write("欢迎发表您的投资心得与大家交流。")
     
     with st.form("post_form", clear_on_submit=True):
         title_input = st.text_input("动态标题 (可选)")
