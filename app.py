@@ -24,9 +24,12 @@ def calculate_compound_interest(init_inv, monthly_contrib, annual_rate, years):
     
     return pd.DataFrame(data)
 
-# 侧边栏：用户昵称设置
+# 侧边栏：复利小技巧与设置
+st.sidebar.header("理财小知识")
+st.sidebar.info("💡 复利滚雪球效应：尽早投资并保持定期定额，时间会让资产呈指数级增长！")
+
 st.sidebar.header("用户设置")
-nickname = st.sidebar.text_input("您的暱稱 (將儲存於瀏覽器)", value="", key="nickname_input")
+nickname = st.sidebar.text_input("您的暱稱 (將儲存於瀏覽器)", value="")
 
 # 主界面
 st.title("# 綜合理財助手")
