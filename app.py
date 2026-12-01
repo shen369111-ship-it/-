@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+import random
 
 # 页面配置 - 设置为宽屏模式
 st.set_page_config(page_title="综合理财助手", layout="wide", initial_sidebar_state="expanded")
@@ -66,17 +67,25 @@ st.sidebar.markdown("""
 """, unsafe_allow_html=True)
 
 st.sidebar.header("💡 理财小知识队列")
-# 使用列表展示多条建议代替普通文本框
-tips = [
+
+# 完整知识库
+tips_pool = [
     "**复利效应**：尽早投资并保持定额，时间会让资产呈指数级增长。",
     "**记账习惯**：清楚了解每笔收支去向，才能更有针对性地储蓄。",
     "**分散风险**：合理配置资产，不要把所有资金放在同一个篮子里。",
-    "**量力而行**：投资应使用闲钱，避免因过度杠杆影响日常生活。"
+    "**量力而行**：投资应使用闲钱，避免因过度杠杆影响日常生活。",
+    "**通胀防御**：适当配置抗通胀资产，避免购买力随时间缩水。",
+    "**紧急备用金**：预留3到6个月的生活费，应对突发的财务状况。"
 ]
 
-for tip in tips:
+# 每次随机抽取2条展示
+selected_tips = random.sample(tips_pool, min(2, len(tips_pool)))
+for tip in selected_tips:
     st.sidebar.markdown(tip)
     st.sidebar.write("---")
+
+if st.sidebar.button("换一批小知识"):
+    st.rerun()
 
 # 主界面布局
 st.title("🌱 综合理财助手")
