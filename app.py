@@ -123,7 +123,7 @@ with gr.Blocks() as demo:
     }}
     """)
 
-    demo.load(None, None, post_content, js="""
+    demo.load(None, None, None, js="""
     () => {{
         const savedName = localStorage.getItem('finance_app_nickname');
         if (savedName) {{
