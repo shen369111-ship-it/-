@@ -55,9 +55,6 @@ def calculate_expression(expression):
     except Exception:
         return "错误：无效的算式"
 
-def append_symbol(symbol, current_text):
-    return current_text + str(symbol)
-
 # 侧边栏：理财小知识与设置
 with st.sidebar:
     st.header("💡 理财小知识")
@@ -100,20 +97,6 @@ with tab1:
 with tab2:
     st.subheader("随手记账计算器")
     expression_input = st.text_input("请输入算式", value="", placeholder="例如: 100 + 50 * 2")
-    
-    cb1, cb2, cb3, cb4 = st.columns(4)
-    with cb1:
-        if st.button("+"): expression_input = append_symbol("+", expression_input)
-        if st.button("1"): expression_input = append_symbol("1", expression_input)
-    with cb2:
-        if st.button("-"): expression_input = append_symbol("-", expression_input)
-        if st.button("2"): expression_input = append_symbol("2", expression_input)
-    with cb3:
-        if st.button("*"): expression_input = append_symbol("*", expression_input)
-        if st.button("3"): expression_input = append_symbol("3", expression_input)
-    with cb4:
-        if st.button("/"): expression_input = append_symbol("/", expression_input)
-        if st.button("0"): expression_input = append_symbol("0", expression_input)
         
     if st.button("计算结果"):
         calc_result = calculate_expression(expression_input)
@@ -161,3 +144,6 @@ with tab3:
                     with st.expander("阅读详细内容"):
                         st.write(post['content'])
                 st.caption(f"✍️ 发布人: {post['author']}")
+
+      
+              
